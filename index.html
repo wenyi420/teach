@@ -63,7 +63,7 @@
 
     <main class="pt-0">
         <!-- 2. Banner/Hero 區塊 -->
-        <section id="banner" class="rounded-b-[60px] overflow-hidden bg-emerald-50 pt-16 pb-20 sm:pb-32 lg:pb-40 mb-12 shadow-inner">
+        <section id="banner" class="rounded-b-[60px] overflow-hidden bg-emerald-50 md:pt-16 pb-20 sm:pb-32 lg:pb-40 mb-12 shadow-inner">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col-reverse lg:flex-row items-center gap-12">
                 
                 <!-- 文字內容 -->
@@ -86,7 +86,7 @@
                 </div>
 
                 <!-- 模擬家教老師形象圖片 (使用 placeholder) -->
-                <div class="lg:w-1/2 w-full flex justify-center">
+                <div class="lg:w-1/2 w-full flex justify-center hidden md:block">
                     <img src="./banner-r-photo.png"
                          alt="家教老師親切形象圖"
                          class="w-full max-w-md h-auto object-cover rounded-3xl transition-transform duration-500 transform hover:scale-[1.02]">
@@ -96,14 +96,14 @@
         </section>
 
         <!-- 3. YouTube Swiper 輪播牆 (學生作品/影片展示) -->
-        <section id="portfolio" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <section id="portfolio" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-16">
             <div class="text-center mb-12">
                 <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-3">教學成果</h2>
                 <p class="text-lg text-gray-600">透過影片見證學生的進步和我們的教學熱情！</p>
             </div>
 
             <!-- 模擬水平滾動的 Swiper 容器 -->
-            <div class="swiper-container flex overflow-x-auto gap-6 pb-6 lg:pb-0 -mx-4 sm:-mx-6 lg:mx-0 px-4 sm:px-6 lg:px-0">
+            <div class="swiper-container ml-2.5 md:ml-0 flex overflow-x-auto gap-6 pb-6 lg:pb-0 -mx-4 sm:-mx-6 lg:mx-0 px-4 sm:px-6 lg:px-0">
                 
                 <!-- 影片卡片 1 -->
                 <div class="swiper-item rounded-2xl bg-white shadow-xl overflow-hidden transform transition-transform duration-300 hover:scale-[1.02]">
@@ -175,7 +175,7 @@
                         </span>
                     </button>
                     <div id="faq-1" class="faq-content max-h-0 overflow-hidden transition-all duration-300">
-                        <div class="p-5 pt-0 text-gray-600 border-t border-emerald-100/50">
+                        <div class="p-5 text-gray-600 border-t border-emerald-100/50">
                             我們的課程採時數計費，費用會根據學生的年級、科目難度以及課程的客製化程度而有所不同。首次諮詢後會提供詳細的報價方案。目前有推出首次試聽優惠方案。
                         </div>
                     </div>
@@ -190,7 +190,7 @@
                         </span>
                     </button>
                     <div id="faq-2" class="faq-content max-h-0 overflow-hidden transition-all duration-300">
-                        <div class="p-5 pt-0 text-gray-600 border-t border-emerald-100/50">
+                        <div class="p-5 text-gray-600 border-t border-emerald-100/50">
                             我們提供線上遠距教學，使用高效的互動平台確保教學品質；亦可配合在雙方同意的咖啡廳或圖書館進行實體授課（視地區）。
                         </div>
                     </div>
@@ -205,7 +205,7 @@
                         </span>
                     </button>
                     <div id="faq-3" class="faq-content max-h-0 overflow-hidden transition-all duration-300">
-                        <div class="p-5 pt-0 text-gray-600 border-t border-emerald-100/50">
+                        <div class="p-5 text-gray-600 border-t border-emerald-100/50">
                             請務必提前 24 小時告知，我們將會為您安排補課時間，且不會收取額外費用。若未在 24 小時前通知，該堂課將視為已上課。
                         </div>
                     </div>
@@ -214,8 +214,9 @@
         </section>
 
         <!-- 5. Form 聯絡表單 (Contact) -->
-        <section id="contact" class="max-w-xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-            <div class="bg-white p-8 sm:p-10 rounded-3xl shadow-2xl border border-emerald-100">
+        <section id="contact" class="bg-white">
+            <div class="max-w-xl mx-auto sm:px-6 lg:px-8 py-8 md:py-16">
+                <div class="bg-white p-8 sm:p-10">
                 <div class="text-center mb-10">
                     <h2 class="text-3xl font-extrabold text-gray-900 mb-2">立即預約諮詢</h2>
                     <p class="text-base text-gray-600">填寫表單，我們將在 24 小時內回覆您，開始客製化您的學習計畫。</p>
@@ -264,14 +265,16 @@
                     </div>
                 </form>
             </div>
+            </div>
+            
         </section>
     </main>
 
     <!-- 6. Footer 頁腳 (已根據您的要求和圖片風格進行調整) -->
-    <footer class="bg-white border-t border-emerald-100 mt-16 py-10 shadow-lg">
+    <footer class="bg-[#e6f4f5] py-10 shadow-lg">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center text-center space-y-6">
 
-            <p class="text-2xl font-bold text-gray-800">聯絡我們 | Reach Out to Us!</p>
+            <p class="text-2xl font-bold text-gray-800">Reach Out to Us!</p>
             
             <!-- 聯絡資訊 -->
             <div class="space-y-1 text-gray-600 text-base">
