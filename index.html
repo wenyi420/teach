@@ -6,6 +6,15 @@
     <title>專業家教 - 個人接案宣傳網頁</title>
     <!-- 載入 Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- === 引入 Font Awesome CDN (新增) === -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" xintegrity="sha512-SnH5WK+bZxgPHs44uWIX+LLMDJzLQQf5K64UjQv6T2N5m8qK1Pq3v5VfJzY+H9xU/xWd4L+z/6Hw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <!-- ================================== -->
+
+    <!-- === 引入 Swiper CDN CSS (新增) === -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    <!-- ================================== -->
+
     <style>
         /* 使用 Inter 字體 */
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
@@ -13,26 +22,107 @@
             font-family: 'Inter', sans-serif;
             background-color: #f7f9fb; /* 輕微的背景色 */
         }
-        /* 模擬 Swiper/輪播牆的平滑滾動效果 */
-        .swiper-container {
-            -webkit-overflow-scrolling: touch;
-            scroll-snap-type: x mandatory;
+
+        /* 移除原先的 Swiper 模擬 CSS，現在由 Swiper 處理 */
+        /* 為了在移動端維持部分卡片外露的效果，我們將在 JS 中設定 breakpoints */
+        
+        /* 側邊欄 CSS - 預設隱藏在右側 */
+        #mobile-menu {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 300px; /* 寬度 300px */
+            height: 100%;
+            background-color: white;
+            box-shadow: -4px 0 15px rgba(0, 0, 0, 0.1);
+            transform: translateX(100%); /* 預設在視窗外 */
+            transition: transform 0.3s ease-in-out;
+            z-index: 50;
         }
-        .swiper-item {
-            scroll-snap-align: start;
-            flex: 0 0 auto; /* 防止項目被壓縮 */
-            width: 85vw; /* 讓移動端一次顯示約一個項目 */
+        /* 側邊欄展開時的狀態 */
+        #mobile-menu.open {
+            transform: translateX(0);
         }
-        @media (min-width: 768px) {
-            .swiper-item {
-                width: 300px; /* 桌面端固定寬度 */
+        /* 遮罩層 CSS */
+        #backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 40;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+            pointer-events: none; /* 預設不攔截事件 */
+        }
+        /* 遮罩層顯示時的狀態 */
+        #backdrop.visible {
+            opacity: 1;
+            pointer-events: auto; /* 顯示時攔截事件 */
+        }
+
+        /* === Swiper 導航箭頭自訂樣式 (調整) === */
+
+        #videoSwiper {
+            @media screen and (min-width:768px) {
+                padding: 20px;
             }
         }
-        /* 為了達到圖片上的圓弧底邊效果，我們可以對 Banner 區塊使用一個偽元素或 Clip-path。這裡我們使用大型圓角模擬。 */
-        .rounded-banner {
-             border-bottom-left-radius: 60px;
-             border-bottom-right-radius: 60px;
+      
+        /* 確保箭頭在桌面可見且有良好的點擊區域 */
+        .swiper-button-next, .swiper-button-prev {
+            color: #059669 !important; /* emerald-600 */
+            width: 40px !important; 
+            height: 40px !important;
+            background-color: rgba(255, 255, 255, 0.9) !important;
+            border-radius: 50%;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: background-color 0.2s, opacity 0.3s; /* 增加 opacity 過渡效果 */
         }
+        
+        .swiper-button-next:hover, .swiper-button-prev:hover {
+            background-color: #ecfdf5 !important; /* emerald-50 hover */
+        }
+
+        /* 調整箭頭圖標大小 */
+        .swiper-button-next::after, .swiper-button-prev::after {
+            font-size: 18px !important;
+            font-weight: bold;
+        }
+        
+        /* 確保卡片間距在 Swiper 中正確顯示，並避免卡片被壓縮 */
+        .swiper-slide {
+            height: auto;
+        }
+
+        /* 針對移動端，將容器的 padding 應用到 Swiper 內層，實現兩端露出效果 */
+        @media (max-width: 767px) {
+            .swiper-slide:first-child {
+                margin-left: 0;
+            }
+        }
+
+        /* 新增：當按鈕被禁用時，將其完全隱藏 (滿足隱藏左/右按鈕和數量不足的條件) */
+        .swiper-button-disabled {
+            opacity: 0 !important;
+            pointer-events: none; /* 確保無法點擊 */
+        }
+
+        /* logo */
+        .tutor { 
+            fill: #2B577E; /* 深藍色 */
+            font-family: Arial, sans-serif;
+            font-weight: bold;
+            font-size: 70px; 
+        }
+        .hub { 
+            fill: #6EC4AF; /* 淺綠色 */
+            font-family: Arial, sans-serif;
+            font-weight: bold;
+            font-size: 70px; 
+        }
+        
     </style>
 </head>
 <body>
@@ -41,9 +131,11 @@
     <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-sm shadow-md transition-all duration-300">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-16">
             <!-- Logo/品牌名稱 -->
-            <a href="#" class="text-xl font-bold text-emerald-600 tracking-wider">
-                <span class="hidden sm:inline">家教老師 | 專業教學</span>
-                <span class="sm:hidden">家教服務</span>
+            <a href="#" class="text-xl font-bold text-emerald-600 tracking-wider flex items-center h-full">
+                <svg width="150" height="auto" viewBox="0 0 400 100" xmlns="http://www.w3.org/2000/svg">
+                    <text x="10" y="70" class="tutor">Tutor</text>
+                    <text x="190" y="70" class="hub">Hub</text>
+                </svg>
             </a>
 
             <!-- 導航連結 (桌面端) -->
@@ -57,9 +149,59 @@
                 </a>
             </nav>
 
-            
+            <!-- 漢堡菜單按鈕 (手機版顯示) -->
+            <button id="menu-button" class="md:hidden p-2 rounded-md text-gray-700 hover:bg-gray-100 transition-colors" aria-label="Toggle menu">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
         </div>
     </header>
+
+    <!-- 7. 行動版側邊欄漢堡選單 (新增) -->
+    <div id="mobile-menu" class="md:hidden flex flex-col justify-between pt-16 pb-6">
+        
+        <!-- === 關閉按鈕 === -->
+        <button id="close-menu-button" class="absolute top-4 right-4 p-2 rounded-full text-gray-700 hover:bg-gray-100 transition-colors" aria-label="Close menu">
+            <!-- X 圖示 -->
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+        </button>
+        <!-- ====================== -->
+
+        <div>
+            <!-- 導航連結 -->
+            <nav class="flex flex-col px-5 text-base font-medium gap-2">
+                <a href="#portfolio" class="menu-link block  px-2 py-3 text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 rounded-lg transition-colors">教學成果</a>
+                <a href="#faq" class="menu-link block  px-2 py-3 text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 rounded-lg transition-colors">常見問題</a>
+                <a href="#contact" class="menu-link block px-2 py-3 text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 rounded-lg transition-colors">聯絡我</a>
+                <a href="#contact" class="menu-link block mt-6 py-3 text-center text-white bg-emerald-500 hover:bg-emerald-600 rounded-xl transition-colors font-semibold shadow-md">立即諮詢</a>
+            </nav>
+        </div>
+
+        <!-- 側邊欄底部社群媒體圖標 -->
+        <div class="px-5 pt-6 border-t border-gray-100 text-center">
+             <div class="flex justify-center space-x-6">
+                <!-- Facebook -->
+                <a href="#" target="_blank" class="text-gray-500 hover:text-emerald-600 transition-colors transform hover:scale-110">
+                    <i class="fa-brands text-3xl fa-square-facebook"></i>
+                </a>
+                <!-- Instagram -->
+                <a href="#" target="_blank" class="text-gray-500 hover:text-emerald-600 transition-colors transform hover:scale-110">
+                    <i class="fa-brands text-3xl fa-instagram"></i>
+                </a>
+                <!-- YouTube -->
+                <a href="#" target="_blank" class="text-gray-500 hover:text-emerald-600 transition-colors transform hover:scale-110">
+                    <i class="fa-brands text-3xl fa-youtube"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 8. 漢堡選單遮罩層 (新增) -->
+    <div id="backdrop" class="md:hidden"></div>
+
 
     <main class="pt-0">
         <!-- 2. Banner/Hero 區塊 -->
@@ -88,8 +230,8 @@
                 <!-- 模擬家教老師形象圖片 (使用 placeholder) -->
                 <div class="lg:w-1/2 w-full flex justify-center hidden md:block">
                     <img src="./banner-r-photo.png"
-                         alt="家教老師親切形象圖"
-                         class="w-full max-w-md h-auto object-cover rounded-3xl transition-transform duration-500 transform hover:scale-[1.02]">
+                         alt="專業家教老師線上教學插畫"
+                         class="w-full max-w-md h-auto object-contain transition-transform duration-500 transform hover:scale-[1.02] p-8 lg:p-0">
                 </div>
 
             </div>
@@ -102,54 +244,73 @@
                 <p class="text-lg text-gray-600">透過影片見證學生的進步和我們的教學熱情！</p>
             </div>
 
-            <!-- 模擬水平滾動的 Swiper 容器 -->
-            <div class="swiper-container ml-2.5 md:ml-0 flex overflow-x-auto gap-6 pb-6 lg:pb-0 -mx-4 sm:-mx-6 lg:mx-0 px-4 sm:px-6 lg:px-0">
+            <!-- === 實際的 Swiper 容器 (使用 Swiper 結構) === -->
+            <div class="relative">
+                <!-- 輪播主體 -->
+                <div class="swiper" id="videoSwiper">
+                    <div class="swiper-wrapper">
+                        
+                        <!-- 影片卡片 1 (Swiper Slide) -->
+                        <div class="swiper-slide">
+                            <div class="rounded-2xl shadow-sm bg-white overflow-hidden transform transition-transform duration-300 hover:scale-[1.02]">
+                                <div class="aspect-video bg-gray-200 flex items-center justify-center text-gray-500 font-bold border-b-4 border-emerald-400">
+                                    <iframe width="560" height="315" src="https://www.youtube.com/embed/1mMIoKBNiLU?si=NF35F4FHx1ZHpC37" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                                </div>
+                                <div class="p-4">
+                                    <h3 class="font-semibold text-lg text-gray-800 mb-1">【數學競賽】小明成功解題分享</h3>
+                                    <p class="text-sm text-gray-500 truncate">觀看小明如何運用邏輯思維，將複雜的數學問題化繁為簡。</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 影片卡片 2 (Swiper Slide) -->
+                        <div class="swiper-slide">
+                            <div class="rounded-2xl shadow-sm bg-white overflow-hidden transform transition-transform duration-300 hover:scale-[1.02]">
+                                <div class="aspect-video bg-gray-200 flex items-center justify-center text-gray-500 font-bold border-b-4 border-emerald-400">
+                                    <iframe width="560" height="315" src="https://www.youtube.com/embed/LOFNQH8egc4?si=JP8bHzZwbOcA7DoP" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                                </div>
+                                <div class="p-4">
+                                    <h3 class="font-semibold text-lg text-gray-800 mb-1">【英文口說】小華流利自我介紹</h3>
+                                    <p class="text-sm text-gray-500 truncate">從不敢開口到自信表達，見證客製化課程的威力。</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 影片卡片 3 (Swiper Slide) -->
+                        <div class="swiper-slide">
+                            <div class="rounded-2xl shadow-sm bg-white overflow-hidden transform transition-transform duration-300 hover:scale-[1.02]">
+                                <div class="aspect-video bg-gray-200 flex items-center justify-center text-gray-500 font-bold border-b-4 border-emerald-400">
+                                    <iframe width="560" height="315" src="https://www.youtube.com/embed/UtHQMqky7vM?si=awj7MG2MDcazBI9P" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                                </div>
+                                <div class="p-4">
+                                    <h3 class="font-semibold text-lg text-gray-800 mb-1">【寫作技巧】滿分作文解析</h3>
+                                    <p class="text-sm text-gray-500 truncate">深度解析如何架構一篇有觀點、有內容的滿分文章。</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 影片卡片 4 (Swiper Slide) -->
+                        <div class="swiper-slide">
+                            <div class="rounded-2xl shadow-sm bg-white overflow-hidden transform transition-transform duration-300 hover:scale-[1.02]">
+                                <div class="aspect-video bg-gray-200 flex items-center justify-center text-gray-500 font-bold border-b-4 border-emerald-400">
+                                    <iframe width="560" height="315" src="https://www.youtube.com/embed/72WR-1Wx7yc?si=8e-YZzdyAXL7s9IF" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                                </div>
+                                <div class="p-4">
+                                    <h3 class="font-semibold text-lg text-gray-800 mb-1">【物理實驗】概念動手做</h3>
+                                    <p class="text-sm text-gray-500 truncate">將抽象的物理概念，透過有趣的動手實驗來理解。</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                    </div>
+                </div>
                 
-                <!-- 影片卡片 1 -->
-                <div class="swiper-item rounded-2xl bg-white shadow-xl overflow-hidden transform transition-transform duration-300 hover:scale-[1.02]">
-                    <div class="aspect-video bg-gray-200 flex items-center justify-center text-gray-500 font-bold border-b-4 border-emerald-400">
-                        <iframe width="560" height="315" src="https://www.youtube.com/embed/1mMIoKBNiLU?si=NF35F4FHx1ZHpC37" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-                    </div>
-                    <div class="p-4">
-                        <h3 class="font-semibold text-lg text-gray-800 mb-1">【數學競賽】小明成功解題分享</h3>
-                        <p class="text-sm text-gray-500 truncate">觀看小明如何運用邏輯思維，將複雜的數學問題化繁為簡。</p>
-                    </div>
-                </div>
-
-                <!-- 影片卡片 2 -->
-                <div class="swiper-item rounded-2xl bg-white shadow-xl overflow-hidden transform transition-transform duration-300 hover:scale-[1.02]">
-                    <div class="aspect-video bg-gray-200 flex items-center justify-center text-gray-500 font-bold border-b-4 border-emerald-400">
-                        <span class="text-2xl">YouTube 影片 Placeholder 2</span>
-                    </div>
-                    <div class="p-4">
-                        <h3 class="font-semibold text-lg text-gray-800 mb-1">【英文口說】小華流利自我介紹</h3>
-                        <p class="text-sm text-gray-500 truncate">從不敢開口到自信表達，見證客製化課程的威力。</p>
-                    </div>
-                </div>
-
-                <!-- 影片卡片 3 -->
-                <div class="swiper-item rounded-2xl bg-white shadow-xl overflow-hidden transform transition-transform duration-300 hover:scale-[1.02]">
-                    <div class="aspect-video bg-gray-200 flex items-center justify-center text-gray-500 font-bold border-b-4 border-emerald-400">
-                        <span class="text-2xl">YouTube 影片 Placeholder 3</span>
-                    </div>
-                    <div class="p-4">
-                        <h3 class="font-semibold text-lg text-gray-800 mb-1">【寫作技巧】滿分作文解析</h3>
-                        <p class="text-sm text-gray-500 truncate">深度解析如何架構一篇有觀點、有內容的滿分文章。</p>
-                    </div>
-                </div>
-
-                <!-- 影片卡片 4 -->
-                <div class="swiper-item rounded-2xl bg-white shadow-xl overflow-hidden transform transition-transform duration-300 hover:scale-[1.02]">
-                    <div class="aspect-video bg-gray-200 flex items-center justify-center text-gray-500 font-bold border-b-4 border-emerald-400">
-                        <span class="text-2xl">YouTube 影片 Placeholder 4</span>
-                    </div>
-                    <div class="p-4">
-                        <h3 class="font-semibold text-lg text-gray-800 mb-1">【物理實驗】概念動手做</h3>
-                        <p class="text-sm text-gray-500 truncate">將抽象的物理概念，透過有趣的動手實驗來理解。</p>
-                    </div>
-                </div>
-                
+                <!-- 箭頭導航 (僅在桌面顯示) -->
+                <div class="swiper-button-prev hidden md:flex"></div>
+                <div class="swiper-button-next hidden md:flex"></div>
             </div>
+            <!-- ============================================= -->
+            
             <div class="text-center mt-6">
                 <a href="#" class="inline-flex items-center text-emerald-600 font-medium hover:text-emerald-700 transition-colors">
                     觀看更多成果
@@ -214,59 +375,71 @@
         </section>
 
         <!-- 5. Form 聯絡表單 (Contact) -->
-        <section id="contact" class="bg-white">
-            <div class="max-w-xl mx-auto sm:px-6 lg:px-8 py-8 md:py-16">
-                <div class="bg-white p-8 sm:p-10">
-                <div class="text-center mb-10">
-                    <h2 class="text-3xl font-extrabold text-gray-900 mb-2">立即預約諮詢</h2>
-                    <p class="text-base text-gray-600">填寫表單，我們將在 24 小時內回覆您，開始客製化您的學習計畫。</p>
-                </div>
+        <section id="contact" class="bg-white py-8 md:py-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 
-                <form onsubmit="handleSubmit(event)">
-                    <div class="space-y-6">
-                        <!-- 姓名 -->
-                        <div>
-                            <label for="name" class="block text-sm font-medium text-gray-700 mb-1">您的姓名</label>
-                            <input type="text" id="name" name="name" required
-                                   class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-xl shadow-sm focus:border-emerald-500 focus:ring-emerald-500 transition duration-150"
-                                   placeholder="王小明">
-                        </div>
-                        
-                        <!-- Email -->
-                        <div>
-                            <label for="email" class="block text-sm font-medium text-gray-700 mb-1">電子郵件 (Email)</label>
-                            <input type="email" id="email" name="email" required
-                                   class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-xl shadow-sm focus:border-emerald-500 focus:ring-emerald-500 transition duration-150"
-                                   placeholder="example@email.com">
-                        </div>
-
-                        <!-- 聯絡電話 -->
-                        <div>
-                            <label for="phone" class="block text-sm font-medium text-gray-700 mb-1">聯絡電話</label>
-                            <input type="tel" id="phone" name="phone"
-                                   class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-xl shadow-sm focus:border-emerald-500 focus:ring-emerald-500 transition duration-150"
-                                   placeholder="09xx-xxx-xxx (選填)">
-                        </div>
-                        
-                        <!-- 需求描述 -->
-                        <div>
-                            <label for="message" class="block text-sm font-medium text-gray-700 mb-1">您的學習需求與目標</label>
-                            <textarea id="message" name="message" rows="4" required
-                                      class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-xl shadow-sm focus:border-emerald-500 focus:ring-emerald-500 transition duration-150"
-                                      placeholder="請簡述您想加強的科目、年級或遇到的學習困難..."></textarea>
-                        </div>
-                        
-                        <button type="submit" 
-                                class="w-full flex justify-center py-3 px-4 border border-transparent rounded-xl shadow-lg text-lg font-medium text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 transition-all duration-300 transform hover:scale-[1.01]">
-                            送出預約表單
-                        </button>
-                        
-                        <div id="form-message" class="text-center mt-4 text-sm text-gray-500 hidden"></div>
+                <div class="md:grid md:grid-cols-2 md:gap-12 lg:gap-16 items-center">
+                    
+                    <!-- 1. 圖片區 (PC/Tablet 顯示) -->
+                    <div class="hidden md:block">
+                        <img src="./form-photo.png" 
+                            alt="聯絡我們專業插畫"
+                            class="w-full h-[450px] object-cover rounded-3xl transform hover:scale-[1.01] transition-transform duration-300">
                     </div>
-                </form>
+
+                    <!-- 2. 表單區 -->
+                    <div class="md:p-8 max-w-xl mx-auto md:max-w-full">
+                        <div class="text-center md:text-left mb-10">
+                            <h2 class="text-3xl font-extrabold text-gray-900 mb-2">立即預約諮詢</h2>
+                            <p class="text-base text-gray-600">填寫表單，我們將在 24 小時內回覆您，開始客製化您的學習計畫。</p>
+                        </div>
+                        
+                        <form onsubmit="handleSubmit(event)">
+                            <div class="space-y-6">
+                                <!-- 姓名 -->
+                                <div>
+                                    <label for="name" class="block text-sm font-medium text-gray-700 mb-1">您的姓名</label>
+                                    <input type="text" id="name" name="name" required
+                                           class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-xl shadow-sm focus:border-emerald-500 focus:ring-emerald-500 transition duration-150"
+                                           placeholder="王小明">
+                                </div>
+                                
+                                <!-- Email -->
+                                <div>
+                                    <label for="email" class="block text-sm font-medium text-gray-700 mb-1">電子郵件 (Email)</label>
+                                    <input type="email" id="email" name="email" required
+                                           class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-xl shadow-sm focus:border-emerald-500 focus:ring-emerald-500 transition duration-150"
+                                           placeholder="example@email.com">
+                                </div>
+
+                                <!-- 聯絡電話 -->
+                                <div>
+                                    <label for="phone" class="block text-sm font-medium text-gray-700 mb-1">聯絡電話</label>
+                                    <input type="tel" id="phone" name="phone"
+                                           class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-xl shadow-sm focus:border-emerald-500 focus:ring-emerald-500 transition duration-150"
+                                           placeholder="09xx-xxx-xxx (選填)">
+                                </div>
+                                
+                                <!-- 需求描述 -->
+                                <div>
+                                    <label for="message" class="block text-sm font-medium text-gray-700 mb-1">您的學習需求與目標</label>
+                                    <textarea id="message" name="message" rows="4" required
+                                              class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-xl shadow-sm focus:border-emerald-500 focus:ring-emerald-500 transition duration-150"
+                                              placeholder="請簡述您想加強的科目、年級或遇到的學習困難..."></textarea>
+                                </div>
+                                
+                                <button type="submit" 
+                                        class="w-full flex justify-center py-3 px-4 border border-transparent rounded-xl shadow-lg text-lg font-medium text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 transition-all duration-300 transform hover:scale-[1.01]">
+                                    送出預約表單
+                                </button>
+                                
+                                <div id="form-message" class="text-center mt-4 text-sm text-gray-500 hidden"></div>
+                            </div>
+                        </form>
+                    </div>
+
+                </div>
             </div>
-            </div>
-            
         </section>
     </main>
 
@@ -282,28 +455,77 @@
                 <p>電話: (02) XXXX-XXXX</p>
             </div>
 
-            <!-- 追蹤我們 (社群圖標) -->
+            <!-- 追蹤我們 (社群圖標 - 已替換為 Font Awesome) -->
             <div class="flex space-x-6 pt-2">
-                <!-- Facebook (Placeholder icon) -->
+                <!-- Facebook -->
                 <a href="#" target="_blank" class="text-gray-500 hover:text-emerald-600 transition-colors transform hover:scale-110">
-                    <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.602 6.703a4.34 4.34 0 00-3.076-3.076c-1.802-.51-9.01.52-9.01 0a4.34 4.34 0 00-3.076 3.076c-.51 1.802.52 9.01 0 9.01a4.34 4.34 0 003.076 3.076c1.802.51 9.01-.52 9.01 0a4.34 4.34 0 003.076-3.076c.51-1.802-.52-9.01 0-9.01zM12 16.5a4.5 4.5 0 110-9 4.5 4.5 0 010 9z"/></svg>
+                    <i class="fa-brands text-3xl fa-square-facebook"></i>
                 </a>
-                <!-- Instagram (Placeholder icon) -->
+                <!-- Instagram -->
                 <a href="#" target="_blank" class="text-gray-500 hover:text-emerald-600 transition-colors transform hover:scale-110">
-                    <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11h2.5v7H7zm5.5-2.5V18h-2.5V8.5zM17 5h-2.5v13H17z"/></svg>
+                    <i class="fa-brands text-3xl fa-instagram"></i>
                 </a>
-                <!-- YouTube (Placeholder icon) -->
+                <!-- YouTube -->
                 <a href="#" target="_blank" class="text-gray-500 hover:text-emerald-600 transition-colors transform hover:scale-110">
-                    <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 5.5a3.5 3.5 0 00-3.5-3.5H6.5A3.5 3.5 0 003 5.5v13a3.5 3.5 0 003.5 3.5h11a3.5 3.5 0 003.5-3.5v-13zM12 17.5a1.5 1.5 0 110-3 1.5 1.5 0 010 3z"/></svg>
+                    <i class="fa-brands text-3xl fa-youtube"></i>
                 </a>
             </div>
         </div>
     </footer>
 
+    <!-- === 引入 Swiper CDN JS (新增) === -->
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <!-- ================================== -->
 
     <script>
-        // JavaScript for Q&A Accordion
+        // JavaScript for Q&A Accordion and Mobile Menu
         document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- Swiper Initialization Logic (調整) ---
+            new Swiper('#videoSwiper', {
+                // 選項 (Options)
+                spaceBetween: 24, // 幻燈片之間的間距 (約 Tailwind gap-6)
+                
+                // 監聽內容溢出：如果投影片數量不足以滑動，將自動禁用/隱藏導航按鈕 (滿足「數量不足不出現」)
+                watchOverflow: true,
+
+                // 導航箭頭 (Navigation arrows)
+                navigation: {
+                    nextEl: '.swiper-button-next',
+                    prevEl: '.swiper-button-prev',
+                },
+
+                // 響應式斷點 (Breakpoints)
+                breakpoints: {
+                    // Mobile (320px and up)
+                    320: {
+                        slidesPerView: 1.15, // 移動端顯示 1.15 張卡片
+                        spaceBetween: 16,
+                        centeredSlides: false, // 不置中
+                        
+                        // 模擬原先的左右 padding，讓第一張卡片有間距
+                        slidesOffsetBefore: 16, // 16px (px-4)
+                        slidesOffsetAfter: 16,
+                    },
+                    // Tablet (768px and up)
+                    768: {
+                        slidesPerView: 2.5,
+                        spaceBetween: 24,
+                        slidesOffsetBefore: 0,
+                        slidesOffsetAfter: 0,
+                    },
+                    // Desktop (1024px and up)
+                    1024: {
+                        slidesPerView: 3,
+                        spaceBetween: 24,
+                        slidesOffsetBefore: 0,
+                        slidesOffsetAfter: 0,
+                    }
+                }
+            });
+
+
+            // --- Q&A Accordion Logic ---
             const toggles = document.querySelectorAll('.faq-toggle');
 
             toggles.forEach(toggle => {
@@ -320,7 +542,9 @@
                             activeContent.classList.remove('active');
                             activeContent.style.maxHeight = '0';
                             const otherToggle = activeContent.previousElementSibling;
-                            otherToggle.querySelector('span').classList.remove('rotate-180');
+                            if (otherToggle) {
+                                otherToggle.querySelector('span').classList.remove('rotate-180');
+                            }
                         }
                     });
 
@@ -340,7 +564,39 @@
                 });
             });
 
-            // 處理表單提交
+            // --- Mobile Menu Logic ---
+            const menuButton = document.getElementById('menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const backdrop = document.getElementById('backdrop');
+            const closeMenuButton = document.getElementById('close-menu-button'); // 新增的關閉按鈕
+            const menuLinks = document.querySelectorAll('.menu-link'); // 側邊欄內的連結
+
+            function toggleMenu() {
+                const isOpen = mobileMenu.classList.toggle('open');
+                backdrop.classList.toggle('visible');
+                // 防止滾動
+                document.body.style.overflow = isOpen ? 'hidden' : '';
+            }
+
+            // 漢堡按鈕點擊事件
+            menuButton.addEventListener('click', toggleMenu);
+
+            // 關閉按鈕點擊事件
+            closeMenuButton.addEventListener('click', toggleMenu);
+
+            // 遮罩層點擊事件 (點擊空白處關閉菜單)
+            backdrop.addEventListener('click', toggleMenu);
+            
+            // 菜單連結點擊事件 (導航後關閉菜單)
+            menuLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    // 使用 setTimeout 確保導航（錨點跳轉）發生後再關閉菜單，以避免視覺閃爍
+                    setTimeout(toggleMenu, 300); 
+                });
+            });
+
+
+            // --- Form Submission Logic ---
             function handleSubmit(event) {
                 event.preventDefault();
                 const formMessage = document.getElementById('form-message');
@@ -348,9 +604,6 @@
                 formMessage.classList.add('text-green-500');
                 formMessage.textContent = '感謝您的預約！您的訊息已成功送出，我們將儘快在 24 小時內與您聯繫。';
                 formMessage.classList.remove('hidden');
-                
-                // 實際應用中，您會在這裡使用 fetch/XMLHttpRequest 將表單資料發送到後端
-                // console.log("Form Data Sent:", new FormData(event.target));
                 
                 // 清空表單
                 event.target.reset();
